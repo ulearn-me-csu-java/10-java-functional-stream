@@ -1,7 +1,9 @@
 package com.example.task03;
 
-import java.util.Comparator;
+import java.util.*;
 import java.util.function.BiConsumer;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class Task03Main {
@@ -22,6 +24,17 @@ public class Task03Main {
             Comparator<? super T> order,
             BiConsumer<? super T, ? super T> minMaxConsumer) {
 
-        // your implementation here
+        Objects.requireNonNull(stream);
+        Objects.requireNonNull(order);
+        Objects.requireNonNull(minMaxConsumer);
+
+        List<T> sortedStream = stream.collect(Collectors.teeing(
+                Collectors.minBy(order),
+                Collectors.maxBy(order),
+                (min, max) ->
+                        Arrays.asList(min.orElse(null), max.orElse(null))
+        ));
+
+        minMaxConsumer.accept(sortedStream.getFirst(), sortedStream.getLast());
     }
 }
